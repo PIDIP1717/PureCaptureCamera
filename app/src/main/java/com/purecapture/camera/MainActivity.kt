@@ -523,3 +523,50 @@ class MainActivity : Activity() {
 
                     blurredBg.recycle()
                     out.recycle()
+                    private fun saveJpeg(bytes: ByteArray, fileName: String) {
+        try {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "DCIM/PureCapture")
+            }
+            val uri: Uri? = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            if (uri != null) contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            runOnUiThread { Toast.makeText(this, "Saved $fileName", Toast.LENGTH_SHORT).show() }
+        } catch (e: Exception) {
+            runOnUiThread { Toast.makeText(this, "Save failed: ${e.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 10 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            startCameraThread()
+        } else {
+            Toast.makeText(this, "Camera permission is required", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        captureSession?.close(); captureSession = null
+        cameraDevice?.close(); cameraDevice = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+            cameraHandler != null && texture.isAvailable) {
+            openCamera()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        imageReader?.close()
+        cameraThread?.quitSafely()
+        cameraThread = null
+        cameraHandler = null
+    }
+}
+                    
