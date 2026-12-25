@@ -523,7 +523,17 @@ class MainActivity : Activity() {
 
                     blurredBg.recycle()
                     out.recycle()
-                    private fun saveJpeg(bytes: ByteArray, fileName: String) {
+                    src.recycle()
+                }
+                .addOnFailureListener {
+                    src.recycle()
+                    runOnUiThread { Toast.makeText(this, "Portrait model downloading or failed; original kept", Toast.LENGTH_LONG).show() }
+                }
+        } catch (e: Exception) {
+            runOnUiThread { Toast.makeText(this, "Portrait error: ${e.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+                 private fun saveJpeg(bytes: ByteArray, fileName: String) {
         try {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
